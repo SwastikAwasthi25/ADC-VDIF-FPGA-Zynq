@@ -41,3 +41,33 @@ Version 0x00010005. Existing addresses retained. Offsets: 0x068 watchdog status,
 - Physical ADC calibration and hardware signoff remain outstanding. No board programming authorized.
 
 The heartbeat detects activity, not precise frequency, sampling-eye quality or PS-clock failure. Focused 9D.6B.4 uses behavioral physical frontend and inactive mailbox completion inputs; it does not establish combined frame integrity under the new policy.
+
+## Subsequent engineering milestones (2026-11-28–29)
+
+The earlier scalar WE isolation candidate remains historical simulation evidence, **not a physically qualified production solution**.
+
+| Phase | Evidence status | Result |
+| --- | --- | --- |
+| 9D.6B.5 Fix 1 | Archive reviewed | Combined HLS/capture/mailbox/SPI/AXI regression: six fresh 264-word frames and ACKs, seven authorized sessions, 13 rearms, seven qualification pulses, three suppressed pending writes, zero resumed modeled writes |
+| 9D.6B.6 Fix 1 | Archive reviewed | Isolated BD probe: 89 baseline and 91 candidate net groups; existing address map retained |
+| 9D.6B.7–8 | Archive reviewed | Generated HDL: 40 groups, 117 endpoints, 19 AXI signals, 57 controller ports; both ADC clock IPs restored, five baseline XDCs and full top selected |
+| 9D.6C.1 / 1R | Archive reviewed | Linked synthesis: zero functional black boxes, 6128 LUTs, 8309 FFs, six BRAM tiles, zero DSPs; 24/25 SmartConnect XCI counterparts byte-identical to original baseline, remaining metadata-only difference |
+| 9D.6C.2 | Archive reviewed | Direct watchdog/HLS synchronizer chains verified; eight REQP-1839 warnings on VDIF sink BRAM WEA pins |
+| 9D.6C.3 Fix 1 | Archive reviewed | PS-clock sink feasibility: three cutoff/recovery scenarios, 792 verified recovery words, one suppressed pending WE |
+| 9D.6C.4 | Operator simulation log PASS; archive review pending | Actual watchdog/AXI/SPI integration with synthetic stream: 12 frames, 3168 words, ten accepted ACKs, three authorized sessions, two fault cutoffs, eight launches spaced 1 ms apart; zero post-cutoff writes, 1161 protected files unchanged |
+
+### Physical blocker and revised architecture
+
+The linked synthesized design exposed a LUT AND of synchronous sink WE and asynchronously cleared ADC reset-release state feeding eight WEA pins on two VDIF RAMB36E1 primitives. REQP-1839 flags possible memory corruption. Do not waive it or use the old candidate for board programming. Raw-capture BRAM is a separate control path.
+
+The replacement prototype moves the sink to the independent 50 MHz PS clock, transports held 33-bit data/last across a request/acknowledgement CDC handshake, gates WE with synchronous PS state and services status snapshots and sequence-checked acknowledgements locally. The latest operator log reports 22.32 us for a synthetic frame with ACK and 21.44 us without ACK; this does not measure full ADC/HLS acquisition throughput. One additional write before registered fault cutoff was observed in the mid-frame case; no writes were observed after cutoff in either tested fault case. No claim of instantaneous fault suppression.
+
+Exact pre-synthesis copies of the 25 regenerated XCI files were unavailable; reconciliation is against original CAL10 baseline, not those missing bytes.
+
+### Current release gates
+
+- Independently review 9D.6C.4 archive and preserve exact source/testbench identity before publishing additional RTL.
+- Integrate real ADC/HLS capture and scheduler/status lifecycle with PS-domain sink, including backpressure and resets.
+- Verify held-data CDC timing, reset/revocation structure, BRAM port ownership and elimination of REQP-1839 in revised synthesized netlist.
+- Route and review timing, CDC, I/O constraints, physical calibration and recovery. Existing linked synthesis is not timing signoff (pre-route WNS -0.717 ns, WHS -1.034 ns).
+- Keep original production workspace and main unchanged. Draft PR only; no bitstream or board programming authorization.
