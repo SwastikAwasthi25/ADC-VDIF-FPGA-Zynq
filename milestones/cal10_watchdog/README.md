@@ -71,3 +71,9 @@ Exact pre-synthesis copies of the 25 regenerated XCI files were unavailable; rec
 - Verify held-data CDC timing, reset/revocation structure, BRAM port ownership and elimination of REQP-1839 in revised synthesized netlist.
 - Route and review timing, CDC, I/O constraints, physical calibration and recovery. Existing linked synthesis is not timing signoff (pre-route WNS -0.717 ns, WHS -1.034 ns).
 - Keep original production workspace and main unchanged. Draft PR only; no bitstream or board programming authorization.
+
+## Full-pipeline periodic acquisition milestone (2026-12-04)
+
+9D.6C.5 Fix 2: three modeled clock-loss recoveries with actual capture, decimation, HLS and scheduler RTL, PS-domain sink, 3072 verified recovery samples, 792 VDIF words, three unacknowledged-bank START rejections, two post-retirement restart acceptances, zero post-cutoff writes. Retirement feedback source: 4ef2d3c.
+
+9D.6C.6 independently reviewed archive: 1192 protected files, zero changes, 52 source-map hashes matched, 45750-byte testbench SHA-256 7e5e6176d835f66e4f729b00bbd765f76a429823eb1383f0a28860e5019f2453. XSim PASS at 14,199,060 ns. Twelve verified frames, 12288 raw samples, 3168 VDIF words and twelve ACKs; eight consecutive captures spaced 125000 ADC cycles, two intentional skipped windows while both banks occupied, automatic resumption and clean STOP with started/replayed/retired counters all 12. Capture-to-last-transfer interval 131.248 us, excluding subsequent commit and software service. Physical frontend and memory modeled. Full timestamp progression, revised BD and CDC constraints, synthesis REQP-1839 audit, routing, calibration and hardware qualification remain pending. Not a production release.
