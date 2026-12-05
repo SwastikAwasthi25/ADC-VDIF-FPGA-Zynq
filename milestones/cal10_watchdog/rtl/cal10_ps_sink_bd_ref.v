@@ -82,13 +82,11 @@ module cal10_ps_sink_bd_ref (
  wire ps_status_valid, ps_ack_req, ps_ack_bank, ps_ack_done, ps_ack_accepted;
  wire [31:0] ps_ack_expected_sequence;
  wire ps_ack_busy = 1'b0;
- wire slot_free_ps = sink_run && (published_ps != 2'b11);
- (* ASYNC_REG="TRUE" *) reg [1:0] slot_free_sync=0;
- always @(posedge adc_clk) begin
-   if(!adc_control_resetn) slot_free_sync<=0;
-   else slot_free_sync<={slot_free_sync[0],slot_free_ps};
- end
- assign slot_free_adc=slot_free_sync[1];
+ cal10_slot_free_cdc u_slot_free (
+   .ps_clk(s_axi_aclk), .ps_resetn(rst_n),
+   .sink_run(sink_run), .published_ps(published_ps),
+   .adc_clk(adc_clk), .adc_resetn(adc_control_resetn),
+   .slot_free_adc(slot_free_adc));
  assign legacy_frame_ready_adc=banks_empty_adc ? 2'b00 : 2'b01;
  assign legacy_zero32=32'b0;
  assign legacy_zero1=1'b0;
@@ -145,4 +143,25 @@ module cal10_ps_sink_bd_ref (
  .cal_exit_req_ps(cal_exit_req_ps),.spi_initialized_ps(spi_initialized_ps),
  .pattern_active_ps(pattern_active_ps),.normal_ready_ps(normal_ready_ps)
  );
+endmodule
+
+// Candidate: register the slot hint before crossing to ADC.
+// The hint is advisory and delayed; the sink's AXIS ready remains authoritative.
+module cal10_slot_free_cdc (
+ input wire ps_clk, ps_resetn, sink_run,
+ input wire [1:0] published_ps,
+ input wire adc_clk, adc_resetn,
+ output wire slot_free_adc
+);
+ reg slot_free_ps_q = 1'b0;
+ always @(posedge ps_clk) begin
+   if (!ps_resetn) slot_free_ps_q <= 1'b0;
+   else slot_free_ps_q <= sink_run && (published_ps != 2'b11);
+ end
+ (* ASYNC_REG="TRUE", SHREG_EXTRACT="NO" *) reg [1:0] slot_free_sync=0;
+ always @(posedge adc_clk) begin
+   if (!adc_resetn) slot_free_sync<=0;
+   else slot_free_sync<={slot_free_sync[0],slot_free_ps_q};
+ end
+ assign slot_free_adc=slot_free_sync[1];
 endmodule
