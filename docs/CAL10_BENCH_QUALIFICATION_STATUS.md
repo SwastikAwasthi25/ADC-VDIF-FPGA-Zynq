@@ -1,0 +1,22 @@
+# CAL10 bench qualification status — 2026-12-08
+
+This is a sanitized engineering status update, not a production firmware release or scientific qualification report.
+
+| Area | Status |
+| --- | --- |
+| Integrated implementation | Routed engineering candidate; applied timing constraints met. External interface qualification remains open. |
+| Firmware packaging | Offline binary conversion and payload comparison passed. |
+| Host recording software | Offline modeled transport, file integrity and failure-handling regressions passed on native ARM. Live MMIO recording remains pending. |
+| Bench deployment | Guarded FPGA-manager loading and read-only ABI checks passed; vendor rollback was exercised during deployment-script failures. |
+| ADC calibration | Existing acquisition candidate lacks a directly observable calibration verdict. An isolated pattern-checking RTL regression passed. Integration and physical testing remain pending. |
+
+## Release gates
+
+- Integrate the calibration checker and verify reset, CDC and recording-permission behavior.
+- Qualify the physical ADC link and external interface timing; do not treat a software attestation as measured calibration.
+- Validate actual MMIO acquisition, frame integrity, sustained recording and fault recovery.
+- Qualify timestamp synchronization, sampling characteristics and channel coverage before scientific use.
+
+No claim of flight readiness, sustained live recording, absolute UTC synchronization or four-channel hardware qualification is made. No unpublished RTL, lab data, binaries, raw logs or machine-specific paths are included.
+
+Related: #3, #4, #6, #10.
