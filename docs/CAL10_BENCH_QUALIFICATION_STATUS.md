@@ -24,3 +24,7 @@ Related: #3, #4, #6, #10.
 ## Routed calibration-enabled candidate
 
 The calibration checker and exit handshake passed modeled control and frame-data regressions. A critical synthesized CDC finding was corrected by registering the fault source in its originating clock domain; the corrected design reported zero critical CDC findings. Placement and routing completed, and the persisted checkpoint was reopened successfully with the applied timing checks passing. Physical calibration, external SPI output timing, live MMIO recording and scientific qualification remain open. This checkpoint is an engineering candidate, not an approved production release.
+
+## First live engineering capture
+
+The calibration-enabled candidate passed physical digital checkerboard qualification and guarded normal-mode transition. A bounded native ARM MMIO bench recording then completed ten VDIF frames at a nominal 100 frames/s cadence with zero skipped windows. All ten acknowledgements, alternating bank ownership, 64-bit relative timestamps, header and CRC checks, and STOP/drain accounting passed. The recording contains 11,040 bytes including diagnostic timestamp metadata. The input was disconnected; this is a functional engineering result, not a measurement of analog fidelity, UTC synchronization, continuous lossless sampling or flight readiness. Known-waveform validation and sustained throughput remain pending.
