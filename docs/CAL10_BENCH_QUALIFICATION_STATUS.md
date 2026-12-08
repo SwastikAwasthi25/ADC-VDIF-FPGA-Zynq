@@ -20,3 +20,7 @@ This is a sanitized engineering status update, not a production firmware release
 No claim of flight readiness, sustained live recording, absolute UTC synchronization or four-channel hardware qualification is made. No unpublished RTL, lab data, binaries, raw logs or machine-specific paths are included.
 
 Related: #3, #4, #6, #10.
+
+## Routed calibration-enabled candidate
+
+The calibration checker and exit handshake passed modeled control and frame-data regressions. A critical synthesized CDC finding was corrected by registering the fault source in its originating clock domain; the corrected design reported zero critical CDC findings. Placement and routing completed, and the persisted checkpoint was reopened successfully with the applied timing checks passing. Physical calibration, external SPI output timing, live MMIO recording and scientific qualification remain open. This checkpoint is an engineering candidate, not an approved production release.
