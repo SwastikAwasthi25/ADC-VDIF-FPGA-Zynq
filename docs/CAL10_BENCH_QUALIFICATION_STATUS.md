@@ -1,25 +1,27 @@
-# CAL10 bench qualification status — 2026-12-08
+# CAL10 bench qualification status — 2026-12-09
 
-This is a sanitized engineering status update, not a production firmware release or scientific qualification report.
+This is a sanitized engineering milestone report, not a production firmware release or scientific qualification certificate.
+
+## Current status
 
 | Area | Status |
 | --- | --- |
-| Integrated implementation | Routed engineering candidate; applied timing constraints met. External interface qualification remains open. |
-| Firmware packaging | Offline binary conversion and payload comparison passed. |
-| Host recording software | Offline modeled transport, file integrity and failure-handling regressions passed on native ARM. Live MMIO recording remains pending. |
-| Bench deployment | Guarded FPGA-manager loading and read-only ABI checks passed; vendor rollback was exercised during deployment-script failures. |
-| ADC calibration | Existing acquisition candidate lacks a directly observable calibration verdict. An isolated pattern-checking RTL regression passed. Integration and physical testing remain pending. |
+| Integrated FPGA implementation | Routed engineering candidate; applied timing checks pass and no critical CDC findings reported. External interface timing qualification remains open. |
+| Calibration and deployment | Guarded FPGA loading, digital checkerboard qualification and normal-mode transition passed on the bench. |
+| Single-channel acquisition | Known 1 MHz input recovered from the 8-bit offset-binary payload. |
+| Sustained ARM recording | 300,000 records at nominal 1,000 frames/s over 300 seconds, zero new skipped windows, 331,200,000 bytes including diagnostic metadata. |
+| Independent verification | All record CRCs, sequence numbers, engineering headers and relative timestamp intervals passed; Baseband 4.3.0 payload comparison covered all 307,200,000 samples, with 300 distributed header parses. All 300,000 waveform checks passed. |
+| Scientific scope | Not qualified for gapless acquisition, absolute amplitude/timing accuracy, simultaneous four-channel operation or flight deployment. |
 
-## Release gates
+## Scope and acceptance
 
-- Integrate the calibration checker and verify reset, CDC and recording-permission behavior.
-- Qualify the physical ADC link and external interface timing; do not treat a software attestation as measured calibration.
-- Validate actual MMIO acquisition, frame integrity, sustained recording and fault recovery.
-- Qualify timestamp synchronization, sampling characteristics and channel coverage before scientific use.
+The demonstrated milestone is single-channel periodic ADC-to-VDIF engineering acquisition and reliable recording under a known test tone. The file contains engineering VDIF frames with a diagnostic metadata prefix and an intentional invalid-data flag. It is not a UTC-valid standard VDIF stream.
 
-No claim of flight readiness, sustained live recording, absolute UTC synchronization or four-channel hardware qualification is made. No unpublished RTL, lab data, binaries, raw logs or machine-specific paths are included.
+GPS/PPS integration and UTC-valid headers are outside this completed bench milestone; their inclusion, along with scientific sampling strategy and channel coverage, is subject to supervisor confirmation. No integration work or assignment is implied by this status report. Existing external interface qualification and reliability limitations remain documented.
 
-Related: #3, #4, #6, #10.
+## Milestone history
+
+The following entries describe the status at the time of each test. Later entries supersede earlier pending bench-test items.
 
 ## Routed calibration-enabled candidate
 
