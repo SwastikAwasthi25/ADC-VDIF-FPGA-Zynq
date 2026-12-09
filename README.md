@@ -1,12 +1,57 @@
 # ADC–VDIF FPGA on Zynq-7000
 
-FPGA and embedded Linux acquisition prototype for the high-altitude balloon lightning-localization instrumentation effort at IIT Kanpur SPARC Lab.
+FPGA and embedded Linux acquisition prototype for high-altitude balloon lightning-localization instrumentation at IIT Kanpur SPARC Lab.
 
-**Latest engineering milestone — 26 November 2026:** CAL10 CH0 integrated RTL/HLS simulation passed normal acquisition, reset recovery and backpressure regressions (8 complete frames, 8,192 raw samples, 2,112 VDIF words, 633 stalled cycles across four complete backpressure frames). See [CAL10 verification](docs/CAL10_INTEGRATED_VERIFICATION.md) and [source checkpoint](milestones/cal10_ch0/). CAL10 has not been tested on hardware.
+**Latest milestone (9 December 2026): CAL10 single-channel engineering bench validation.** A nominal 300-second recording at 1,000 frames/s produced 300,000 records with zero new skipped capture windows. Independent offline checks passed on the entire file, including all 307.2 million payload samples using Baseband 4.3.0. This is a known-tone engineering test, not scientific or flight qualification.
 
-**Latest physical milestone — 25 November 2026:** CAL9 V3 single-channel periodic diagnostic acquisition demonstrated on physical Red Pitaya hardware. Public RTL and recorder sources are available on main. This is an engineering checkpoint, not a flight-ready or scientific recording release.
+## Start here
 
-## Key results — CAL9 physical diagnostic
+| Reader | Recommended document |
+| --- | --- |
+| First-time visitor | [Architecture and acquisition walkthrough](docs/CAL10_ARCHITECTURE_GUIDE.md) |
+| Reviewer | [Bench qualification status and milestone history](docs/CAL10_BENCH_QUALIFICATION_STATUS.md) |
+| Reproducing the public examples | [Public reproducibility and verification guide](docs/CAL10_REPRODUCIBILITY.md) |
+| Earlier published RTL | [CAL9 source](milestones/cal9_ch0/) and [CAL10 simulation checkpoint](milestones/cal10_ch0/) |
+
+## Latest measured results — CAL10 C113/C114
+
+| Metric | Result |
+| --- | ---: |
+| Input | 1 MHz, generator setting -20 dBm |
+| Capture cadence | nominal 1,000 frames/s |
+| Recorded frames / new skipped windows | 300,000 / 0 |
+| Stored file size (including diagnostic metadata) | 331,200,000 bytes |
+| Full-file structural errors / waveform failures | 0 / 0 |
+| Baseband independent header parses | 300 |
+| Baseband payload samples compared | 307,200,000 |
+| Digital rail hits | 0 |
+| Median fitted amplitude | 7.284 codes |
+| Median FFT frequency estimate | 999,927.75 Hz |
+| Maximum normalized sine residual | 6.09% |
+| Applied routed setup / hold slack | +0.930 / +0.050 ns |
+
+## Current CAL10 architecture
+
+```mermaid
+flowchart TD
+ A["14-bit ADC, nominal 125 MS/s"] --> B["DDR capture and qualified frontend"]
+ B --> C["D8 sample selection"]
+ C --> D["1024-sample raw capture BRAM"]
+ D --> E["Upper-eight-bit conversion"]
+ E --> F["VDIF frame + relative time tag"]
+ F --> G["Acknowledgement-controlled ping-pong BRAM"]
+ G --> H["ARM Linux MMIO acquisition"]
+ H --> I["8192-record RAM ring"]
+ I --> J["Independent storage writer"]
+ H -->|ACK after safe staging| G
+ J --> K["Independent CRC, counters, Baseband and waveform validation"]
+```
+
+D8 gives nominal 15.625 MS/s within each 65.536 microsecond window, scheduled every 1 ms (6.5536% duty cycle). One frame contains a 32-byte engineering VDIF header and 1,024 payload bytes; a 48-byte diagnostic prefix makes each stored record 1,104 bytes. The payload is offset binary. The intentional VDIF invalid-data flag remains set, since UTC timing is not qualified. GPS/PPS and UTC header integration are not part of the current completed bench milestone and await supervisor direction.
+
+The public source snapshots below are earlier checkpoints, not the complete as-tested CAL10 bench implementation. Full rebuild and deployment from this public repository are not qualified.
+
+## Historical results — CAL9 physical diagnostic
 
 | Metric | Observed result |
 |---|---:|
@@ -24,7 +69,7 @@ FPGA and embedded Linux acquisition prototype for the high-altitude balloon ligh
 
 Results are based on operator-executed hardware and offline verification, not CI runs. Five fewer frames than the nominal 300,000 target were observed; their exact cause is not established. Timing values describe constrained paths, not full electrical sign-off.
 
-## System architecture
+## Historical CAL9 architecture
 
 ```mermaid
 flowchart TD
@@ -54,11 +99,11 @@ Each frame consists of a 32-byte VDIF header and 1,024-byte payload (264 32-bit 
 | CAL8 / CAL9 | Calibration gating, CDC mailbox, reset handling, periodic capture and bank ownership |
 | Native V2 / V3 | RAM-first recording, concurrent writer, ring wraparound and injected writer-failure tests |
 | CAL9 V3 (25 Nov) | 10 s, 60 s and 300 s concurrent diagnostic runs; physical diagnostic baseline |
-| CAL10 (26 Nov) | D8 capture, corrected routed reset topology and integrated simulation regressions; hardware HOLD |
+| CAL10 (26 Nov) | D8 capture, corrected routed reset topology and integrated simulation regressions; historical simulation checkpoint; superseded by later bench evidence |
 
 Historical M2.5 constrained timing was WNS +0.270 ns, WHS +0.031 ns, TNS 0; four reported skew constraints met. Its external ADC delays and debug timing were incomplete. These are separate from CAL9 results.
 
-## Repository navigation
+## Earlier public source and documentation
 
 | Resource | Location |
 |---|---|
@@ -92,7 +137,7 @@ cd ADC-VDIF-FPGA-Zynq
 
 The public repository is **not a standalone buildable Vivado project**. Do not program hardware from an unqualified rebuild. Preserve existing third-party notices; public visibility is not a blanket grant of redistribution rights.
 
-## Qualification boundaries
+## Qualification boundaries (all milestones)
 
 - **Diagnostic CH0 acquisition:** demonstrated.
 - **Scientific recording and flight deployment:** NO-GO.
